@@ -1,0 +1,14 @@
+# Built release archives (made by .github/workflows/release.yml)
+*.zip
+dist/
+
+# Private project notes: keep fileKeys and component IDs out of the public repo
+*/references/*
+!*/references/.gitkeep
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
