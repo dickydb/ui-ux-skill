@@ -1,8 +1,7 @@
 ---
 name: ui-ux-audit
+model: sonnet
 description: Senior UI/UX engineer audit of a Figma section or screen, run with critical thinking and the design thinking method (Empathize, Define with How Might We and rabbit holes, Ideate, Prototype, Test), then building every missing step screen so the flow is complete, including the screens implied by a happy flow's suggested solutions, two variations for any screen that needs a product decision (with a short story per possible outcome), screens sorted and renamed in flow order, and a flow note card with narration, HMW, rabbit holes and suggested solutions. Use whenever the user asks to audit, review, check, critique or "complete the flow/states/steps" of a Figma section, frame or screen (the current selection or one they name, e.g. "audit this selection", "audit Clients / Admin", "complete all step screens needed", "what states are missing here"), even if they don't say "audit". Also use when they ask to copy an existing section's audit format onto another section.
-model: opus
-effort: high
 ---
 
 # UI/UX Audit (Figma)
@@ -13,6 +12,7 @@ The audit follows the **design thinking** stages, the same method `ux-happy-flow
 
 | Stage | In this audit |
 |---|---|
+| Plan | §0a write the phases first, each sized for one small console call |
 | Empathize | §1 Scope: who uses the module, in what context, and what hurts today |
 | Define | §2 Audit findings, then §2a the problem statement, HMW questions and rabbit holes |
 | Ideate | §2b fix options; decisions become two variations |
@@ -46,13 +46,34 @@ An existing design is a hypothesis, not a spec. At every stage, run these checks
 ## 0. Load context
 
 1. If the project keeps notes about this Figma file (a memory file, a README, a `references/` file you added to this skill), read them first: fileKey, colour variable collections, component IDs, naming glossary, plugin quirks learned earlier. Trust them about the file, but check that node IDs still exist before you rely on them.
-2. Load **`/antislop-ui`** with the Skill tool, together with its core **`/antislop`** (the UI skill says to load both). Treat it as part of this audit, not an optional extra:
-   - Its **App & Dashboard** entries and its **UI Skill Checklist** become audit checks in §2 (see "antislop-ui checks").
-   - Its **Visual & Color**, **Decorative Elements** and **Structural & Flow** entries apply to every screen you audit *and* every screen you build (§4, §4b variations and revamps included).
-   - Skip what can't apply to a Figma frame: **Performance**, **Page Basics**, and landing-page-only shapes (pricing columns, logo bars, footers, "How it works") unless the section really is a landing page.
-   - When an antislop rule and this skill seem to disagree, this skill's file conventions win on format (naming, card, layout). Antislop wins on content honesty. One example: plausible sample names are allowed only because the flow note card labels them as sample data (§3 footnote); "John Doe"-style filler is never allowed.
-   - If the skill isn't installed, say so in the report and fall back to any other installed UI-quality checklist.
+2. Load the `enhancer` skill (not the antislop skills; enhancer supersedes them) and run it in **after** mode for the audit findings and **during** mode for every screen you build. Do not ask its mode question; this skill sets the mode. Load no enhancer companion skill on top of it. In Figma, read enhancer's rules this way:
+   - **Design system (R-41):** the file's variables, text styles and components are the DS. Every fill, text style, radius and spacing on a built screen is bound to a variable or style, or copied from the sibling screen it follows. If the file has no variables, no components and no reference screen, create `DESIGN.md` next to the project notes as R-41 describes, from what the file already uses.
+   - **Fonts (R-47):** keep the file's current text styles and font families. Never swap or add a font.
+   - **Detector (R-48):** run `figma_lint_design` and `figma_audit_adherence` (figma-console) on the section, and `figma_audit_component_accessibility` if the section has components. Those are the detector for Figma work. Map their findings onto R-XX; report `R-48 NOT RUN: <reason>` if a tool is unavailable or fails.
+   - **Render-only and code-only rules** (R-35 click-through, R-40 performance, R-42 browser checks, cursor and ARIA in R-39) are checked on the prototype and the frames where they make sense; the rest are marked "n/a: Figma design, no code".
+   - Its findings join this audit's report with their R-XX numbers and priorities (Tier 1 HIGH, Purpose-Gate MEDIUM, Quality Locks LOW, era tells WARN), and its Delivery Gate runs before the final report (§5).
 3. Get the target: the current selection if the user says "this" or "selection", otherwise find the section or frame by name on the current page. Change only that section unless a fix clearly belongs elsewhere, and say so if it does.
+
+## 0a. Plan before executing (small console phases)
+
+Before the first change in the file, write a short plan in your reply and keep it as the checklist for the whole run. Figma runs one plugin script at a time and cannot interrupt it: a slow call blocks every later call, and a timeout can drop the connection. So the plan is built around the console, not around the design.
+
+1. **List the work in phases.** One phase is one thing you can verify with one screenshot or one returned value: for example "clone 3 frames and adapt the sidebar", "set the state texts on those 3", "wire 4 prototype links", "rebuild one card group". Order them as in §4: base screens, states, decision variations, sort and rename, prototype, flow note card, report.
+2. **Size each phase for one console call.**
+   - Reads (find, list, inspect) are separate phases from writes, and run first.
+   - A write phase touches about 3 frames or a few hundred property edits, and ends by returning the IDs it created or changed, so the next phase starts from facts.
+   - Give each phase a timeout that fits it (default 5 seconds is too short for clones and text edits). Never use the maximum as a way to fit a big script.
+3. **Mark the risky calls in the plan** and plan the cheap version of each:
+   - Search scoped to the section or to one frame, never the page.
+   - Do not read `componentProperties` (or any per-instance property) across many instances or many frames in one call. Find the target by node name, text, or child-index path from a source frame that is already wired.
+   - Reactions: read them from one source frame, then write them to the copies by the same path, and clear only links that point out of the section.
+   - Fonts: load fonts once per text node before editing it. If a font is missing, hide the leftover node instead of retrying.
+   - Take screenshots one or two at a time.
+4. **Check the connection before each phase after a failure.** After any timeout or "disconnected" error, do not resend the same script. Probe the connection first. If the plugin is still busy, stop, tell the user to close and reopen the plugin, and resume from the plan at the first unfinished phase. Before redoing a phase, read the file to see what it already applied: a script that timed out may have run fully or partly.
+5. **Make phases safe to re-run.** Guard against missing nodes, find things by name instead of by position or previous text, and skip work already done, so a retry cannot duplicate or break frames.
+6. **Report progress by phase.** Tell the user which phase you are on, and tick each phase off as it is verified. If the plan changes (a phase splits, or the user adds a request mid-run), update the plan in your reply.
+
+Keep the plan short: a numbered list with one line per phase, and the risky ones marked. It is not a deliverable, so it does not go in the report or the card.
 
 ## 1. Scope and references (Empathize)
 
@@ -95,17 +116,7 @@ Look at it like a senior engineer about to sign off a release. For each base scr
 - Components are DS instances, not detached copies. Colours are bound to variables.
 - Hierarchy is clear: one primary action per screen, and destructive actions styled as such.
 - Contrast and target size are reasonable, and the focus order makes sense.
-**antislop-ui checks** (loaded in §0). Run each against the screen and cite the entry name in the finding, for example "antislop-ui · Charts Without a Question":
-- **Default Dashboard Shell:** is the layout built around the one decision the user makes here, or is it the sidebar + stat row + chart + table default? Name the screen's job first.
-- **Scaffold Sidebar:** grouped destinations; the current item is marked by shape or weight as well as colour; leaked or wrong labels (see Role and permissions).
-- **Stat Cards With Invented Numbers:** KPIs and deltas come from data in the file and agree across screens. A delta needs a real, named comparison period.
-- **Charts Without a Question:** the chart title states the question it answers, labels are read directly, and segments have ≥ 3:1 contrast against their neighbours.
-- **Generic Table Columns:** columns come from the decision the user makes in the table, and the deciding field comes early. Row menus hold only actions that exist.
-- **Filler Data / Filler Activity Feed:** no "John Doe", no invented events. Sample data is plausible and labelled as sample data.
-- **Placeholder Empty and Loading States:** each state names the cause and the one next action. First run, filtered to nothing, and failed are different screens.
-- **Non-Functional Controls / Dead Navigation:** every visible control has a prototype destination, or is listed under "Not built yet".
-- **Colour and decoration:** 2–3 core colours + 1 accent, with the accent at the key moment only. Glow, shadow, radius and glass stay at their dose caps. No decorative status dots, emoji, arrows on every button, colour stripes, or generic AI icons.
-- Finish with the **UI Skill Checklist** items that apply to app screens. Any "no" is a finding.
+- Plus any UI checklist loaded in §0.
 
 Record each finding as **Fixed** (you corrected it), **Open** (needs the user), or **Pass**.
 
@@ -147,23 +158,10 @@ Every audited section follows the same layout so flows read the same everywhere.
     1. **Title:** the section name.
     2. **Role:** bullets for the role, the sidebar variant, and the sample user.
     3. **Page:** 1–3 bullets on what the page shows and its key components.
-    4. **Narrative:** a descriptive walkthrough of the whole module that a **new user aged about 30–40** can follow without knowing the product. Picture someone in their first week on the job, who is comfortable with a phone and Excel but new to this system and its terms.
-       - **Content.** Follow one sample user from where they enter the module (which sidebar item), through each row's flow in order, to where they finish and how they get back. For each step, say three things:
-         - what the user wants to do, and why;
-         - what they see and click on the screen, with the frame number in brackets, e.g. "(12)";
-         - what happens after that, e.g. where the data goes or which status changes.
-       - **Simple language:**
-         - Short sentences, about 20 words at most, in the active voice.
-         - Use everyday words, not technical ones. Write "button", "list" and "form field" (in the product's language), not "CTA", "list view" or "payload".
-         - Explain a product term or abbreviation the first time it appears, in a few words, e.g. "PO (purchase order, the request sent to a supplier)" or "SKU (stock code for one product variant)".
-         - Never use an em dash.
-       - **Paragraphs:** write one paragraph per flow or row, or per group of closely related rows, when the module has more than one flow. A single short flow can stay one paragraph.
-         - Each paragraph opens with the goal ("To record a delivery that just arrived, …").
-         - It then walks the steps in order and ends with the result.
-         - Add a last, short paragraph for what can go wrong and which decisions are still open.
-         - Separate paragraphs with an empty line inside the same text layer.
-       - **Length:** there's no fixed cap. Aim for about 3–5 sentences per paragraph, and cut any sentence that only repeats a screen name without explaining it.
-       - It's prose, not a list: remove list formatting from this text layer if the card builder adds bullets.
+    4. **Narrative:** a short narration of the whole module's flow, 4–6 plain sentences.
+       - It follows one sample user from where they enter the module, through each row's flow in order (refer to frames by number), to where they finish and how they get back.
+       - It also mentions, in one clause, where things can go wrong and where a decision is still open.
+       - It's a paragraph, not a list: remove list formatting from this text layer if the card builder adds bullets.
        - Write it last, after every row is built, so it describes what's actually there.
     5. **Problem:** the problem statement (§2a), one bullet.
     6. **HMW (How might we…):** one bullet per question, labelled "HMW 1: …?", "HMW 2: …?".
@@ -203,7 +201,6 @@ Every audited section follows the same layout so flows read the same everywhere.
 - Frames are 1440 wide (or the file's desktop frame width), with columns at x = 120 + k·(width + 120). The first row (or its access header, when headers apply) is at y = 120, and rows are 120px apart, measured from the tallest frame in the row above. Group rows by flow, in the order a user meets them: base screens and list states, filter and search, detail states, create flow, edit and delete flow, feature flows, decision variations.
 - Resize the section to fit all frames plus 120px padding (`resizeWithoutConstraints`).
 - **One module per section and role.** A sidebar menu item (Clients, Settings…) gets its own section, even if its screens started inside another module's section. Move them out and resize both sections. Feature flows (happy flows) are not sections of their own: each becomes a row in its module's section. Their note groups move into that section's card as:
-  - their Narrative paragraph(s), merged into the card's Narrative in row order (not a separate group)
   - "Row n · <Flow>"
   - "<Flow>: not built yet"
   - "<Flow>: design notes"
@@ -269,7 +266,6 @@ Walk the prototype path for every row (or check the reactions) and confirm:
 - The data is the same across frames: names, amounts, dates, counts, and totals on other screens.
 - No rabbit hole slipped into the screens as a silent decision. Pull it back out as a flagged default or a decision screen.
 - A first-time user would know what to do on each screen from the screen alone: one clear primary action, and labels in their words.
-- Every screen you built or changed (new states, decision variations, revamps) passes the antislop-ui checks from §2. A chart variant says what question it answers, a new accent colour has a written reason, and any new affordance (a chevron, a dot, a badge) marks a real state or action.
 
 Record what you changed because of this pass. It goes into the report.
 
@@ -305,7 +301,7 @@ When the section, or a row in it, came from `ux-happy-flow`, its note card has "
 - **Floating layers.** Screen frames often use auto layout, so anything floating on top of them (a popover, an overlay) needs `layoutPositioning = 'ABSOLUTE'` before you set x/y, or the layout will place it. Position popovers from `absoluteBoundingBox` (not `absoluteTransform`) of the control that opens them.
 - **Variants.** Before calling a variant, check that it exists: list the set's variant names. Design systems often lack combinations such as Outline + Mono, or Danger on selects. When one is missing, use the variant the product already uses for the same job, and record the gap in "Design notes".
 - **Revamps.** Keep the original frame untouched (rename it "… — before revamp") and build the revamp in the new section.
-- **Batch size.** Keep each plugin call small (about 3 frames or a few hundred edits). Big batches can time out or drop the plugin connection. Scope `findAll`/`findOne` to the section, never the whole page.
+- **Batch size.** Keep each plugin call small (about 3 frames or a few hundred edits), as planned in §0a. Big batches can time out or drop the plugin connection, and a stuck script blocks every later call. Scope `findAll`/`findOne` to the section, never the whole page, and never read per-instance properties across many frames in one call.
 - **Verify.** Screenshot every new frame. Look for clipping, overflow, wrong role chrome, leftover text from the cloned source, and empty-looking error states, and fix them before moving on. Verify, don't assume.
 
 Write sample data the way the file already does: plausible names, `.example` domains, and amounts consistent with the other screens.
@@ -318,9 +314,9 @@ Close with the following, in this order, kept short:
    - the two variations (one line each, with their frame names);
    - the short story per outcome, if a crucial rule is still open;
    - the "To decide" line.
-2. **Narrative**: the module narration from the card, in the same paragraphs (one per flow), written for a new user as described in §3.
+2. **Narrative**: the module narration from the card, 4–6 sentences.
 3. **Problem, HMW and rabbit holes**: the problem statement, then each HMW and rabbit hole with its suggested solution and outcome on the same line.
-4. **Findings table**: # · Finding · Source (audit area, or the antislop-ui entry name) · Status (Fixed / Open / Pass).
+4. **Findings table**: # · Finding · Status (Fixed / Open / Pass).
 5. **Happy-flow suggestions**, if any: label · what happened. What happened is one of: built in frame n / already covered / not a screen / needs a decision.
 6. **New and renamed screens by row**: one line each, saying what the state shows. Note any frames renumbered or renamed (§4a).
 7. **Test pass**: what you changed after walking the flow, or "no changes".

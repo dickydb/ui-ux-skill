@@ -1,29 +1,63 @@
-# UX skills for Claude: ui-ux-audit and ux-happy-flow
+# Design skills for Claude: ui-ux-audit, ux-happy-flow and enhancer
 
-Two Claude skills that design and audit product flows directly in a Figma file, using the design thinking method (Empathize, Define, Ideate, Prototype, Test) and explicit critical thinking.
+Three Claude skills for product design work. Two of them design and audit product flows directly in a Figma file, using the design thinking method (Empathize, Define, Ideate, Prototype, Test) and explicit critical thinking. The third, `enhancer`, is the UI-quality rule set: the Figma skills run it on every screen they audit or build, and it works on its own for UI code.
 
 | Skill | Use it when | What you get |
 |---|---|---|
-| `ux-happy-flow` | You describe a feature (a brief, user story or a few sentences) and want its main flow | The shortest success path built as clickable Figma screens, plus a flow note with a plain-language narrative, the problem statement, How Might We questions, rabbit holes and suggested solutions |
-| `ui-ux-audit` | You want an existing Figma section or screen reviewed and completed | A findings list (Fixed / Open / Pass), every missing state and step built (loading, empty, errors, create/edit/delete), two variations for anything that needs a product decision, screens renamed and sorted in flow order, and a flow note card with a narrative a new user can follow. When you ask for a complete flow, each row also gets an access header naming the role and narrating that row |
+| `ux-happy-flow` | You describe a feature (a brief, user story or a few sentences) and want its main flow | The shortest success path built as clickable Figma screens, numbered and named in flow order, plus a flow note card listing the role, the problem statement, How Might We questions, the happy-flow steps, entry and end, rabbit holes with suggested solutions, and the states left for a later `ui-ux-audit` pass |
+| `ui-ux-audit` | You want an existing Figma section or screen reviewed and completed | A short phase plan, then a findings table (Fixed / Open / Pass) that includes enhancer's rule findings, every missing state and step built (loading, empty, errors, create/edit/delete), two variations for anything that needs a product decision, screens renamed and sorted in flow order, and a flow note card with a 4–6 sentence narrative. When you ask for a complete flow, each row also gets an access header naming the role and narrating that row |
+| `enhancer` | You build, edit or audit UI in code, in a product that has a design system (ERP, dashboard, internal tool) or on a greenfield page | Anti-slop rules that remove defects, not personality: Tier 1 rules (honesty, accessibility, breakage, motion, check integrity) everywhere, Tier 2 taste rules only where the design system is silent, era-dependent AI tells as warnings, a detector run on every delivery, and a Delivery Gate with evidence for every PASS |
 
-They are designed as a pair: `ux-happy-flow` builds the success path, `ui-ux-audit` adds the edge states and turns the flow's suggestions into screens. Both lay out sections the same way, so a file reads consistently.
+`ux-happy-flow` and `ui-ux-audit` are designed as a pair: `ux-happy-flow` builds the success path, `ui-ux-audit` adds the edge states and turns the flow's suggestions into screens. Both lay out sections the same way, so a file reads consistently.
+
+## How the Figma skills use enhancer
+
+Both Figma skills load `enhancer` themselves and set its mode, so it never asks its "during or after" question there:
+
+- `ui-ux-audit` runs it in **after** mode for the audit findings and **during** mode for every screen it builds.
+- `ux-happy-flow` runs it in **during** mode for every frame it builds.
+
+In Figma, enhancer's rules are read this way:
+
+- **Design system (R-41):** the file's variables, text styles and components are the design system. Every fill, text style, radius and spacing on a built screen is bound to a variable or style, or copied from the sibling screen it follows. A file with no variables, no components and no reference screen gets a `DESIGN.md` first.
+- **Fonts (R-47):** the file's current text styles and font families are kept.
+- **Detector (R-48):** `figma_lint_design` and `figma_audit_adherence` from the Figma Console MCP run on the section (plus `figma_audit_component_accessibility` in an audit when the section has components). If a tool is missing or fails, the report says `R-48 NOT RUN: <reason>`.
+- **Code-only rules** are marked "n/a: Figma design, no code".
+- Findings keep their R-XX numbers and priorities (Tier 1 HIGH, Purpose-Gate MEDIUM, Quality Locks LOW, era tells WARN), and enhancer's Delivery Gate runs before the final report.
+
+The Figma skills load enhancer instead of the antislop skills, and no enhancer companion skill on top of it.
+
+## Repository layout
+
+```
+ui-ux-audit/          Figma audit skill (SKILL.md, LICENSE)
+ux-happy-flow/        Figma happy-flow skill (SKILL.md, LICENSE)
+enhancer-skill/       enhancer, packaged as a Claude Code plugin
+  .claude-plugin/       plugin.json and marketplace.json
+  skills/enhancer/      SKILL.md and VERSION
+  README.md             full enhancer documentation
+.github/workflows/    release workflow that zips all three skills
+```
 
 ## Requirements
 
 - Claude with skills support (Claude Code, Claude desktop, or claude.ai).
-- An MCP connection to Figma that can **run Figma Plugin API code** and take node screenshots, for example the [Figma Console MCP](https://github.com/southleft/figma-console-mcp) with its Desktop Bridge plugin, or the official Figma MCP's code-execution tool.
-- A Figma file with a design system (components with variants, colour variables). The skills only build from existing components and never detach them.
+- For `ui-ux-audit` and `ux-happy-flow`:
+  - The `enhancer` skill installed (see above).
+  - An MCP connection to Figma that can **run Figma Plugin API code** and take node screenshots. The [Figma Console MCP](https://github.com/southleft/figma-console-mcp) with its Desktop Bridge plugin is the best fit, because its lint and audit tools serve as enhancer's detector. The official Figma MCP's code-execution tool also works, but the detector step is then reported as not run.
+  - A Figma file with a design system (components with variants, colour variables). The skills only build from existing components and never detach them.
+- For `enhancer` on code: a coding agent with file and shell access. Its detector step runs the project's own detector, or [Impeccable](https://github.com/pbakaus/impeccable) through `npx` (needs Node.js).
 
 ## Install
 
-Install both: `ux-happy-flow` reads `../ui-ux-audit/SKILL.md` for its layout and build rules.
+Install all three: `ux-happy-flow` reads `../ui-ux-audit/SKILL.md` for its layout and build rules, and both Figma skills load `enhancer`.
 
-**Claude Code:** clone the repo and copy both folders into `~/.claude/skills/` (or `.claude/skills/` inside a project):
+**Claude Code:** clone the repo and copy the three skill folders into `~/.claude/skills/` (or `.claude/skills/` inside a project):
 
 ```
 git clone https://github.com/<your-account>/<this-repo>.git
 cp -r <this-repo>/ui-ux-audit <this-repo>/ux-happy-flow ~/.claude/skills/
+cp -r <this-repo>/enhancer-skill/skills/enhancer ~/.claude/skills/
 ```
 
 You should end up with:
@@ -31,35 +65,44 @@ You should end up with:
 ```
 ~/.claude/skills/ui-ux-audit/SKILL.md
 ~/.claude/skills/ux-happy-flow/SKILL.md
+~/.claude/skills/enhancer/SKILL.md
 ```
 
-**claude.ai / Claude desktop:** download `ui-ux-audit.zip` and `ux-happy-flow.zip` from the latest [release](../../releases/latest), then upload each under Settings → Capabilities → Skills. To build them yourself, zip each skill folder so the folder itself is at the root of the zip (`ui-ux-audit/SKILL.md`).
+Start a new session afterwards; skills load when a session starts. enhancer can also be installed as a Claude Code plugin; see [enhancer-skill/README.md](enhancer-skill/README.md).
+
+**claude.ai / Claude desktop:** download `ui-ux-audit.zip`, `ux-happy-flow.zip` and `enhancer.zip` from the latest [release](../../releases/latest), then upload each under Settings → Capabilities → Skills. To build them yourself, zip each skill folder so the folder itself is at the root of the zip (`ui-ux-audit/SKILL.md`, `enhancer/SKILL.md`).
 
 ## Usage
 
-- "Audit this selection" / "complete all the step screens for the Clients section" / "what states are missing here?"
+- "Audit this selection" / "what states are missing here?" runs a plain audit.
+- "Build the complete flow for the Clients section" / "complete all the step screens" also adds the per-row access headers.
 - "Design the flow for assigning a task from the Workload page: …" / "make a happy flow for this user story: …"
+- Any UI coding request, or `/enhancer` directly. On its own, it asks the first time in a session whether to apply its rules **during** the work or **after** it (an audit with numbered findings).
 
-## Optional companion: antislop
-
-`ui-ux-audit` loads the **antislop-ui** skill (with its core **antislop**) when it's installed, and turns its app and dashboard rules into audit checks: default dashboard shells, invented stat numbers, charts without a question, filler data, placeholder empty states, dead controls. `ux-happy-flow` applies the same rules to every screen it builds. Get it from [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop). Without it, the skills say so in the report and fall back to any other installed UI-quality checklist.
+Before its first change in the file, `ui-ux-audit` writes a short plan of small phases, each sized for one plugin call. Figma runs one plugin script at a time, so small phases avoid timeouts and dropped connections. It ticks phases off as it goes and resumes from the first unfinished phase after a disconnect.
 
 ## Customizing
 
-- **Language.** Labels in the flow note, the narrative and frame names are written in your product's language. The skill text uses English defaults; ask Claude to keep your translations in a project note so every run uses the same words.
-- **Model and effort.** Each `SKILL.md` sets `model` and `effort` in its frontmatter (`ui-ux-audit`: opus / high, `ux-happy-flow`: sonnet / medium). Claude Code uses them; remove or change them to suit your plan.
-- **Layout defaults** (1440px frames, 120px gutters, dark-grey sections, a yellow-tint note card) are in `ui-ux-audit` section 3. Edit them to match your file, or let the skill copy an existing audited section.
-- **Project notes.** For a file you work on often, add a `references/<your-file>.md` to `ui-ux-audit` with its fileKey, reference sections and component IDs, and mention it in step 0. Keep secrets (API tokens) out of it, and out of any public fork.
+- **Language.** Labels in the flow note, the narrative, access headers and frame names are written in your product's language. The skill text uses English defaults; ask Claude to keep your translations in a project note so every run uses the same words.
+- **Model.** `ui-ux-audit` sets `model: sonnet` in its frontmatter; `ux-happy-flow` sets none and uses the session's model. Claude Code uses these; change or remove them to suit your plan.
+- **Layout defaults** (1440px frames, 120px gutters, dark-grey sections, a primitive-colour note card) are in `ui-ux-audit` section 3. Edit them to match your file, or let the skill copy an existing audited section.
+- **Project notes.** For a file you work on often, add a `references/<your-file>.md` to `ui-ux-audit` with its fileKey, colour variable collections, component IDs and plugin quirks; both Figma skills read project notes first. Keep secrets (API tokens) out of it, and out of any public fork. `references/` folders are git-ignored and left out of release zips.
+- **enhancer mode.** For standalone use, ask the agent to remember *during* or *after*; it is saved in `%APPDATA%\enhancer\settings.json` on Windows or `~/.config/enhancer/settings.json` elsewhere. The Figma skills ignore it and set the mode themselves.
 
 ## Notes
 
-- The skills ask before inventing screens that have no source in the design, and they never decide permissions, money or data-ownership rules silently: those become two side-by-side variations for you to choose from.
+- The Figma skills ask before inventing screens that have no source in the design, and they never decide permissions, money or data-ownership rules silently: those become rabbit holes or two side-by-side variations for you to choose from.
 - Sample data in generated screens uses `.example` domains and is labelled as sample data.
+- enhancer never swaps or adds a font family unless asked, and never reports a check as passed when it did not run.
+- enhancer is a fork of the [antislop](https://github.com/miqdadbadjuber/anti-slop) core (based on antislop 4.0.1). If both are installed, enhancer supersedes the core.
 
 ## Releasing (maintainers)
 
-Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`). The `release` workflow zips each skill folder with its LICENSE and attaches `ui-ux-audit.zip` and `ux-happy-flow.zip` to a GitHub release for that tag.
+1. If enhancer changed, bump its version in both `enhancer-skill/skills/enhancer/VERSION` and `enhancer-skill/.claude-plugin/plugin.json` (the workflow fails if they differ).
+2. Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`).
+
+The `release` workflow checks each skill's frontmatter, zips each skill folder with its LICENSE, and attaches `ui-ux-audit.zip`, `ux-happy-flow.zip` and `enhancer.zip` to a GitHub release for that tag.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Each skill folder also carries a copy.
+MIT. See [LICENSE](LICENSE). Each skill folder also carries a copy; enhancer credits antislop and its other sources in [enhancer-skill/README.md](enhancer-skill/README.md#credits).

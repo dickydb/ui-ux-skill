@@ -1,8 +1,6 @@
 ---
 name: ux-happy-flow
 description: Act as a Senior UX Designer to turn a feature explanation (a brief, user story, PRD excerpt, or a few sentences in chat) into a happy-path user flow, using the design thinking method (Empathize, Define with How Might We, Ideate, Prototype, Test) and critical thinking on the brief, then build it as Figma screens laid out in the ui-ux-audit section format (flow note with HMW, rabbit holes and suggested solutions; rows; frames sorted and named in flow order) so the user can preview and click through it. Use whenever the user describes a feature and wants a flow, happy flow, main flow, user journey, "screens for this feature", "design this feature", even if they don't say "happy flow". Not for reviewing or completing states of screens that already exist; that is ui-ux-audit.
-model: sonnet
-effort: medium
 ---
 
 # Happy Flow (Senior UX Designer)
@@ -34,7 +32,7 @@ A brief is a hypothesis, not a spec. At every stage, run these checks and write 
 
 1. If the project keeps notes about this Figma file (memory, README, a references file), read them: fileKey, colour variable collections, component IDs, glossary, plugin quirks.
 2. Read `../ui-ux-audit/SKILL.md`, sections **3. Section format** and **Build rules** (in section 4). They are the layout and build standard for this skill too, so the happy flow looks like every audited section in the file.
-3. If a UI-quality checklist skill is installed (for example an "anti-slop" UI skill), load it; its app-screen rules apply to every frame you build.
+3. Load the `enhancer` skill (not the antislop skills; enhancer supersedes them) in **during** mode without asking its mode question; its rules apply to every frame you build. Read it the Figma way described in `../ui-ux-audit/SKILL.md` §0 step 2: the file's variables, text styles and components are the DS (R-41), and if there are none and no reference screen, create `DESIGN.md` first; keep the file's current fonts (R-47); run `figma_lint_design` and `figma_audit_adherence` on the new section as the detector (R-48); mark code-only rules "n/a: Figma design, no code". Run its Delivery Gate before handing the flow over.
 4. Find the product area the feature belongs to (which module, which role) and the existing sections for it. Those screens are your source for chrome (sidebar, top bar, role), patterns (modal vs full page, table vs cards) and sample data.
 
 ## 1. Empathize: read the feature and the person
@@ -119,7 +117,6 @@ Use the ui-ux-audit **Flow note card** format (section 3 of that skill): a card 
 
 - **Role:** the role and sample user.
 - **Feature:** what the feature does, in one bullet.
-- **Narrative:** a prose walkthrough of the happy flow for a new user aged about 30–40, following the ui-ux-audit **Narrative** rules exactly (section 3, item 4): one sample user from the entry point to the end, each step saying what they want and why, what they see and click with the frame number in brackets, e.g. "(3)", and what happens next; short active sentences, everyday words, product terms explained the first time, no em dash; one paragraph per sub-flow row, each opening with the goal and ending with the result, plus a last short paragraph naming what's left out of the happy flow and which decisions are still open. It's prose, not a list. Write it last, after every frame is built.
 - **Problem:** the problem statement, one bullet.
 - **HMW (How might we…):** one bullet per question, labelled "HMW 1: …?", "HMW 2: …?".
 - **Happy flow:** one bullet per frame, "<n>. <Step>: a few words", matching the frame names.
@@ -131,16 +128,15 @@ Use the ui-ux-audit **Flow note card** format (section 3 of that skill): a card 
 
 Bold the label before ": ", so keep that "Label: text" shape for HMW, RH and the happy-flow items.
 
-When adding a row to an existing section, add a paragraph for the new flow to that card's existing **Narrative** (in row order, before its "what can go wrong" paragraph) instead of a separate Narrative group, and add the groups to that section's card as "Row n · <Feature>" plus "<Feature>: HMW", "<Feature>: rabbit holes" and "<Feature>: suggested solutions" (and "<Feature>: not built yet"). Frames start at y = 120 in the section, because the note sits outside it.
+When adding a row to an existing section, add the groups to that section's card as "Row n · <Feature>" plus "<Feature>: HMW", "<Feature>: rabbit holes" and "<Feature>: suggested solutions" (and "<Feature>: not built yet"). Frames start at y = 120 in the section, because the note sits outside it.
 
 ## 7. Report
 
 Keep it short, in this order:
 
 1. **Assumptions and open questions** that the user should confirm (role, entry point, anything invented, any brief claim you pushed back on).
-2. **Narrative**: the narration from the card, in the same paragraphs, written for a new user as described in section 6.
-3. **Problem, HMW and rabbit holes**: the problem statement, then the HMW questions and rabbit holes, each with its suggested solution on the same line.
-4. **The flow**: the step table, one line per frame, with the same numbers and names as the frames. If the Ideate choice was close, add one line on the runner-up and why it lost.
-5. **Test pass**: what you changed after walking the flow, or "no changes".
-6. **Where it is**: section and row, the flow starting point name for Play, and section size.
-7. **Not in the happy flow**: the validation, empty, loading, error, cancel and permission states this feature will need, offered as a follow-up `ui-ux-audit` pass.
+2. **Problem, HMW and rabbit holes**: the problem statement, then the HMW questions and rabbit holes, each with its suggested solution on the same line.
+3. **The flow**: the step table, one line per frame, with the same numbers and names as the frames. If the Ideate choice was close, add one line on the runner-up and why it lost.
+4. **Test pass**: what you changed after walking the flow, or "no changes".
+5. **Where it is**: section and row, the flow starting point name for Play, and section size.
+6. **Not in the happy flow**: the validation, empty, loading, error, cancel and permission states this feature will need, offered as a follow-up `ui-ux-audit` pass.
