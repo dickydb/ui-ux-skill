@@ -1,5 +1,7 @@
 ---
 name: ux-happy-flow
+model: opus
+effort: xhigh
 description: Act as a Senior UX Designer to turn a feature explanation (a brief, user story, PRD excerpt, or a few sentences in chat) into a happy-path user flow, using the design thinking method (Empathize, Define with How Might We, Ideate, Prototype, Test) and critical thinking on the brief, then build it as Figma screens laid out in the ui-ux-audit section format (flow note with HMW, rabbit holes and suggested solutions; rows; frames sorted and named in flow order) so the user can preview and click through it. Use whenever the user describes a feature and wants a flow, happy flow, main flow, user journey, "screens for this feature", "design this feature", even if they don't say "happy flow". Not for reviewing or completing states of screens that already exist; that is ui-ux-audit.
 ---
 

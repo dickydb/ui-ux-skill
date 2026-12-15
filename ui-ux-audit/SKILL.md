@@ -1,6 +1,7 @@
 ---
 name: ui-ux-audit
-model: sonnet
+model: opus
+effort: xhigh
 description: Senior UI/UX engineer audit of a Figma section or screen, run with critical thinking and the design thinking method (Empathize, Define with How Might We and rabbit holes, Ideate, Prototype, Test), then building every missing step screen so the flow is complete, including the screens implied by a happy flow's suggested solutions, two variations for any screen that needs a product decision (with a short story per possible outcome), screens sorted and renamed in flow order, and a flow note card with narration, HMW, rabbit holes and suggested solutions. Use whenever the user asks to audit, review, check, critique or "complete the flow/states/steps" of a Figma section, frame or screen (the current selection or one they name, e.g. "audit this selection", "audit Clients / Admin", "complete all step screens needed", "what states are missing here"), even if they don't say "audit". Also use when they ask to copy an existing section's audit format onto another section.
 ---
 

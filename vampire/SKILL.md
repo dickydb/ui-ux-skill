@@ -1,5 +1,7 @@
 ---
 name: vampire
+model: opus
+effort: xhigh
 description: Act as a Senior UI/UX Designer to revamp an existing Figma screen (the current selection, or one the user names or describes) into N genuinely different layouts, using the enhancer skill's rules, with a font pairing and colour palette suggested for each variation and a pros-and-cons comparison table card placed beside the revamp (to the left of an existing flow note card if there is one), styled like the ui-ux-audit flow note card (primitive-variable fill, border and text colours with checked contrast). Before building, it asks how many variations to create and whether the user has references to include. Before touching colour variables, it asks whether to create a new collection or replace the current variables. Use whenever the user asks to revamp, redesign, restyle, refresh, "make it look different", explore alternative layouts, or give font and colour suggestions for a Figma screen, section or frame, even if they don't say "vampire" or "revamp". Not for completing missing states or steps of a flow (that is ui-ux-audit) or designing a new feature flow (that is ux-happy-flow).
 ---
 

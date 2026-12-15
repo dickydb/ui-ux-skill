@@ -1,5 +1,7 @@
 ---
 name: enhancer
+model: opus
+effort: high
 description: "Enhancer: antislop core upgraded for projects with a design system (ERP, dashboards, product UI) as well as greenfield pages. Removes defects, not personality: the project's brief, existing UI, components and tokens outrank it; Tier 1 defects (honesty, accessibility, breakage, motion, copy) apply everywhere; era-dependent AI tells only warn. Use instead of the antislop core, not alongside it, whenever building, editing or auditing UI."
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 ---

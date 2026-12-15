@@ -39,6 +39,7 @@ enhancer-skill/       enhancer, packaged as a Claude Code plugin
   .claude-plugin/       plugin.json and marketplace.json
   skills/enhancer/      SKILL.md and VERSION
   README.md             full enhancer documentation
+.claude-plugin/       plugin.json and marketplace.json (installs all four, auto-updatable)
 .github/workflows/    release workflow that zips all four skills
 ```
 
@@ -55,7 +56,30 @@ enhancer-skill/       enhancer, packaged as a Claude Code plugin
 
 Install all four: `ux-happy-flow` and `vampire` read `../ui-ux-audit/SKILL.md` for its layout and build rules, and all three Figma skills load `enhancer`.
 
-**Claude Code:** clone the repo and copy the four skill folders into `~/.claude/skills/` (or `.claude/skills/` inside a project):
+**Claude Code, with automatic updates (recommended):** install the repo as a plugin marketplace. Every new commit on the default branch is then pulled in on the user's next Claude Code start.
+
+```
+/plugin marketplace add <your-account>/<this-repo>
+/plugin install design-skills@design-skills
+```
+
+Then turn on auto-update for the marketplace: `/plugin` → Marketplaces → `design-skills` → Enable auto-update. Third-party marketplaces have auto-update off by default, and it is a per-user setting, so the repo cannot switch it on for anyone else. To pre-select it for a team, add this to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "design-skills": {
+      "source": { "source": "github", "repo": "<your-account>/<this-repo>" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": { "design-skills@design-skills": true }
+}
+```
+
+`plugin.json` has no `version` field on purpose: without one, every commit counts as a new version. If you add one, users only receive an update after you bump it.
+
+**Claude Code, manual copy:** clone the repo and copy the four skill folders into `~/.claude/skills/` (or `.claude/skills/` inside a project):
 
 ```
 git clone https://github.com/<your-account>/<this-repo>.git
@@ -89,7 +113,7 @@ Before its first change in the file, `ui-ux-audit` writes a short plan of small 
 ## Customizing
 
 - **Language.** Labels in the flow note, the narrative, access headers and frame names are written in your product's language. The skill text uses English defaults; ask Claude to keep your translations in a project note so every run uses the same words.
-- **Model.** `ui-ux-audit` sets `model: sonnet` in its frontmatter; `ux-happy-flow` and `vampire` set none and uses the session's model. Claude Code uses these; change or remove them to suit your plan.
+- **Model and effort.** `ui-ux-audit`, `ux-happy-flow` and `vampire` set `model: opus` and `effort: xhigh` in their frontmatter, and `enhancer` sets `model: opus` and `effort: high`. Claude Code applies them for the turn when you run the skill with `/name`; if Claude invokes the skill itself, the session keeps its model. Change or remove these lines to suit your plan.
 - **Layout defaults** (1440px frames, 120px gutters, dark-grey sections, a primitive-colour note card) are in `ui-ux-audit` section 3. Edit them to match your file, or let the skill copy an existing audited section. The `vampire` comparison card (1600px wide, placed to the left of an existing flow note, otherwise to the right of the revamp section) is set in `vampire` section 7.
 - **Project notes.** For a file you work on often, add a `references/<your-file>.md` to `ui-ux-audit` with its fileKey, colour variable collections, component IDs and plugin quirks; all three Figma skills read project notes first. Keep secrets (API tokens) out of it, and out of any public fork. `references/` folders are git-ignored and left out of release zips.
 - **enhancer mode.** For standalone use, ask the agent to remember *during* or *after*; it is saved in `%APPDATA%\enhancer\settings.json` on Windows or `~/.config/enhancer/settings.json` elsewhere. The Figma skills ignore it and set the mode themselves.
