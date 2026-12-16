@@ -42,11 +42,12 @@ The work follows the design thinking stages, kept light because the screen alrea
 1. Read any project notes about this Figma file (memory, README, `references/` next to `ui-ux-audit`): fileKey, variable collections, component IDs, glossary, plugin quirks. Check node IDs still exist before using them.
 2. Read `../ui-ux-audit/SKILL.md` sections **0a. Plan before executing**, **3. Section format** (the Flow note card part) and **Build rules** in §4. They are the standard here.
 3. Load the `enhancer` skill (not the antislop skills) in **during** mode without asking its mode question, read the Figma way described in `../ui-ux-audit/SKILL.md` §0 step 2:
+   - **Apple Design layer** (this skill expects enhancer 1.3.0 or later; load no other companion skill, and its Pixel layer is not used in Figma work): apply it to layout behaviour in every variation (hierarchy, grouping, spatial consistency, feedback). It does not change the R-47 font choice below.
    - **R-41 design system:** the file's variables, text styles and components are the DS. Build from DS instances and never detach them.
    - **R-47 fonts:** invoking this skill is the user asking for font suggestions, so suggesting a pairing is allowed. Fonts are **applied** to the frames only if the user chose that in §1; otherwise the frames keep the file's fonts and the pairing appears as a suggestion on the card.
    - **Tier 1 rules always apply,** suggested palettes included: contrast (R-25), target size, honest data, no placeholder copy.
-   - **R-48 detector:** run `figma_lint_design` and `figma_audit_adherence` on the revamp section; report `R-48 NOT RUN: <reason>` if unavailable.
-   - Code-only rules are "n/a: Figma design, no code". Run enhancer's Delivery Gate before the report.
+   - **R-48 detector:** run `figma_lint_design` and `figma_audit_adherence` on the revamp section, plus `figma_audit_component_accessibility` if it has components; report `R-48 NOT RUN: <reason>` if unavailable.
+   - Code-only rules are "n/a: Figma design, no code". Run enhancer's Delivery Gate before the report, as the **full** report. A revamp redraws one state of the screen, so report R-27 (empty, loading, error states) as `DEFERRED: layout revamp` and list the states each variation will need in design notes.
 4. Get the target: the current selection if the user says "this" or "selection"; otherwise the frame or section they name. If nothing is selected or named and the prompt only describes a screen, find the closest match on the current page and confirm it in the §1 questions.
 
 ## 1. Intake: ask before building
@@ -86,7 +87,7 @@ For each reference, write one line: what you borrow (layout pattern, density, ty
 
 ## 3. Define: what the current layout gets wrong
 
-- 3–6 findings about the **layout and visual hierarchy**: what the eye hits first versus what matters first, density, scanning path, wasted space, where the primary action sits, how well it fits the frame width. Use enhancer's after-mode lens for these and keep their R-XX numbers.
+- 3–6 findings about the **layout and visual hierarchy**: what the eye hits first versus what matters first, density, scanning path, wasted space, where the primary action sits, how well it fits the frame width. Use enhancer's after-mode lens for these and keep their R-XX numbers (no separate audit file, no approval of numbers).
 - Also note what the current layout **does well**: it becomes the "Original" row of the comparison table and the bar each variation must clear.
 - 1–3 **HMW** questions, e.g. "How might we let the finance lead see overdue invoices before anything else?" Each variation answers at least one.
 
@@ -107,6 +108,21 @@ Write a concept matrix in your reply before building, one row per variation:
 - **Interaction model:** inline edit, side drawer, modal, expand in place.
 
 Keep the product's chrome (sidebar, top bar, role) unless the concept is about navigation itself; then say so in the concept line.
+
+**Idea source: `ui-ux-pro-max` (this section only).** Before filling the matrix, search its local database for layout, font and palette candidates. Do not load its `SKILL.md`; run the script:
+
+```powershell
+$uupm = "$env:USERPROFILE\.claude\skills\ui-ux-pro-max\scripts\search.py"
+$env:PYTHONDONTWRITEBYTECODE = '1'
+python $uupm "<product type> <industry> <keywords>" --design-system --density <1-10>   # one overall direction
+python $uupm "<mood or product tone>" --domain typography -n 5
+python $uupm "<product type>" --domain color -n 5
+```
+
+- Results are candidates, not decisions. The product, the design system, the user's references and enhancer outrank them: drop any that conflict (for example scroll-reveal motion, or blur on many elements).
+- Never pass `--persist`, `--preview` or `--output-dir`: this step writes no files.
+- Check every suggested palette for contrast and every suggested font for availability, as below. Say in the report which choices came from the database.
+- If the script or Python is missing or returns nothing useful, say so in one line and continue without it.
 
 **Font pairing** per variation:
 - A heading family and a body family (or one family with a clear weight contrast), each with a one-line reason tied to the concept and the product's tone.
@@ -171,6 +187,8 @@ For each variation, check and write down:
 - **Content parity:** every item in the content inventory (§2) is present, or its absence is a stated con.
 - **Primary task:** the main job is still one obvious action away.
 - **Difference check:** it still differs on three or more axes after the build (builds drift back toward the original).
+- **Placebo controls (R-26):** a control the concept adds (command search, filter rail, sort, export) has a frame showing its result, or is listed as a con and "not built yet" in design notes.
+- **Nested boxes (R-12, R-14, R-31):** card and tile concepts don't stack containers inside containers unless the DS calls for it.
 - **Contrast:** recompute on the built frames when the palette was applied.
 - **DS fit:** components missing variants, raw values used, fonts not installed.
 - **Effort to build:** Low (DS as is), Medium (new layout, existing components), High (new components or a new pattern for the product).

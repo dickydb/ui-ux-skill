@@ -27,7 +27,15 @@ In Figma, enhancer's rules are read this way:
 - **Code-only rules** are marked "n/a: Figma design, no code".
 - Findings keep their R-XX numbers and priorities (Tier 1 HIGH, Purpose-Gate MEDIUM, Quality Locks LOW, era tells WARN), and enhancer's Delivery Gate runs before the final report.
 
-The Figma skills load enhancer instead of the antislop skills, and no enhancer companion skill on top of it.
+The Figma skills load enhancer instead of the antislop skills, and no antislop companion on top of it. They expect enhancer 1.3.0 or later.
+
+## Optional extra skills
+
+These are separate, third-party skills, and the four skills work without them. Only `antislop-pixel` is included in this repository, in the plugin and in the release zips.
+
+- [`apple-design`](https://github.com/emilkowalski/skills) (MIT): enhancer reads it from `../apple-design/SKILL.md` for motion and interaction work. Install it next to `enhancer` in your skills folder; if it is missing, enhancer says so once and continues.
+- [`antislop-pixel`](https://github.com/miqdadbadjuber/anti-slop) (MIT): enhancer reads it from `../antislop-pixel/SKILL.md` to reproduce a web UI 1:1 or extract a measured `design.md`. It comes with the plugin; for a manual install, copy the `antislop-pixel/` folder (upstream 4.1.1, with references pointed at enhancer) next to `enhancer` in your skills folder. It needs Python 3 and the packages in its `requirements.txt`.
+- [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): `vampire` runs its search script for layout, font and palette ideas. It is expected at `~/.claude/skills/ui-ux-pro-max/` and needs Python 3; without it, `vampire` continues on its own.
 
 ## Repository layout
 
@@ -35,12 +43,13 @@ The Figma skills load enhancer instead of the antislop skills, and no enhancer c
 ui-ux-audit/          Figma audit skill (SKILL.md, LICENSE)
 ux-happy-flow/        Figma happy-flow skill (SKILL.md, LICENSE)
 vampire/              Figma screen revamp skill (SKILL.md, LICENSE)
+antislop-pixel/       optional third-party skill (SKILL.md, scripts, LICENSE)
 enhancer-skill/       enhancer, packaged as a Claude Code plugin
   .claude-plugin/       plugin.json and marketplace.json
   skills/enhancer/      SKILL.md and VERSION
   README.md             full enhancer documentation
-.claude-plugin/       plugin.json and marketplace.json (installs all four, auto-updatable)
-.github/workflows/    release workflow that zips all four skills
+.claude-plugin/       plugin.json and marketplace.json (installs all five, auto-updatable)
+.github/workflows/    release workflow that zips all five skills
 ```
 
 ## Requirements
@@ -98,7 +107,7 @@ You should end up with:
 
 Start a new session afterwards; skills load when a session starts. enhancer can also be installed as a Claude Code plugin; see [enhancer-skill/README.md](enhancer-skill/README.md).
 
-**claude.ai / Claude desktop:** download `ui-ux-audit.zip`, `ux-happy-flow.zip`, `vampire.zip` and `enhancer.zip` from the latest [release](../../releases/latest), then upload each under Settings → Capabilities → Skills. To build them yourself, zip each skill folder so the folder itself is at the root of the zip (`ui-ux-audit/SKILL.md`, `enhancer/SKILL.md`).
+**claude.ai / Claude desktop:** download `ui-ux-audit.zip`, `ux-happy-flow.zip`, `vampire.zip` and `enhancer.zip` (plus the optional `antislop-pixel.zip`) from the latest [release](../../releases/latest), then upload each under Settings → Capabilities → Skills. To build them yourself, zip each skill folder so the folder itself is at the root of the zip (`ui-ux-audit/SKILL.md`, `enhancer/SKILL.md`).
 
 ## Usage
 
@@ -130,7 +139,7 @@ Before its first change in the file, `ui-ux-audit` writes a short plan of small 
 1. If enhancer changed, bump its version in both `enhancer-skill/skills/enhancer/VERSION` and `enhancer-skill/.claude-plugin/plugin.json` (the workflow fails if they differ).
 2. Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`).
 
-The `release` workflow checks each skill's frontmatter, zips each skill folder with its LICENSE, and attaches `ui-ux-audit.zip`, `ux-happy-flow.zip`, `vampire.zip` and `enhancer.zip` to a GitHub release for that tag.
+The `release` workflow checks each skill's frontmatter, zips each skill folder with its LICENSE, and attaches `ui-ux-audit.zip`, `ux-happy-flow.zip`, `vampire.zip`, `antislop-pixel.zip` and `enhancer.zip` to a GitHub release for that tag.
 
 ## License
 

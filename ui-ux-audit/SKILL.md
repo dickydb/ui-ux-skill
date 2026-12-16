@@ -47,12 +47,13 @@ An existing design is a hypothesis, not a spec. At every stage, run these checks
 ## 0. Load context
 
 1. If the project keeps notes about this Figma file (a memory file, a README, a `references/` file you added to this skill), read them first: fileKey, colour variable collections, component IDs, naming glossary, plugin quirks learned earlier. Trust them about the file, but check that node IDs still exist before you rely on them.
-2. Load the `enhancer` skill (not the antislop skills; enhancer supersedes them) and run it in **after** mode for the audit findings and **during** mode for every screen you build. Do not ask its mode question; this skill sets the mode. Load no enhancer companion skill on top of it. In Figma, read enhancer's rules this way:
+2. Load the `enhancer` skill (not the antislop skills; enhancer supersedes them) and run it in **after** mode for the audit findings and **during** mode for every screen you build. Do not ask its mode question; this skill sets the mode. Load no enhancer companion skill on top of it. The one exception is enhancer's Apple Design layer (this skill expects enhancer 1.3.0 or later; its Pixel layer is not used in Figma work): apply it as that section says, to findings, built screens and prototype transitions. In Figma, read enhancer's rules this way:
    - **Design system (R-41):** the file's variables, text styles and components are the DS. Every fill, text style, radius and spacing on a built screen is bound to a variable or style, or copied from the sibling screen it follows. If the file has no variables, no components and no reference screen, create `DESIGN.md` next to the project notes as R-41 describes, from what the file already uses.
    - **Fonts (R-47):** keep the file's current text styles and font families. Never swap or add a font.
    - **Detector (R-48):** run `figma_lint_design` and `figma_audit_adherence` (figma-console) on the section, and `figma_audit_component_accessibility` if the section has components. Those are the detector for Figma work. Map their findings onto R-XX; report `R-48 NOT RUN: <reason>` if a tool is unavailable or fails.
    - **Render-only and code-only rules** (R-35 click-through, R-40 performance, R-42 browser checks, cursor and ARIA in R-39) are checked on the prototype and the frames where they make sense; the rest are marked "n/a: Figma design, no code".
-   - Its findings join this audit's report with their R-XX numbers and priorities (Tier 1 HIGH, Purpose-Gate MEDIUM, Quality Locks LOW, era tells WARN), and its Delivery Gate runs before the final report (§5).
+   - Its findings join this audit's report with their R-XX numbers and priorities (Tier 1 HIGH, Purpose-Gate MEDIUM, Quality Locks LOW, era tells WARN), and its Delivery Gate runs before the final report (§5), always as the **full** report, not the scoped one.
+   - **After mode inside this skill:** don't write a separate `enhancer/audit-*.md` file or wait for finding numbers to be approved. This skill's §2 decides what is fixed in place and what stays Open.
 3. Get the target: the current selection if the user says "this" or "selection", otherwise find the section or frame by name on the current page. Change only that section unless a fix clearly belongs elsewhere, and say so if it does.
 
 ## 0a. Plan before executing (small console phases)
@@ -96,6 +97,7 @@ Look at it like a senior engineer about to sign off a release. For each base scr
 - Can every action be reached by something visible? Hidden "Detail" buttons in rows, hidden header buttons, and rows with no click affordance are common dead ends.
 - Does every action have the screens it needs: where it starts, where it can fail, what success looks like, and how you get back?
 - Is there a destructive action? It needs a confirmation step, and a blocked state when dependent data makes it unsafe (for example, a client with active contracts).
+- **Placebo controls (R-26, C-2):** does each search, filter, sort, export and button lead to a frame that shows its result? A control that only changes its own look, or only shows a toast, is a finding. Build the result when the flow has a source for it (§4), otherwise list it under "Not built yet".
 - Is the path the shortest honest one? Flag screens or steps that exist only because of how data is stored, and confirmations on cheap, reversible actions.
 
 **Role and permissions**
@@ -117,6 +119,7 @@ Look at it like a senior engineer about to sign off a release. For each base scr
 - Components are DS instances, not detached copies. Colours are bound to variables.
 - Hierarchy is clear: one primary action per screen, and destructive actions styled as such.
 - Contrast and target size are reasonable, and the focus order makes sense.
+- **Nested boxes (R-12, R-14, R-31):** cards inside bordered groups inside bordered sections, or every icon in its own tinted square. Use one container layer per group and let spacing and type carry the grouping. If the DS or sibling screens prescribe the nesting, note `yields to DS` instead.
 - Plus any UI checklist loaded in §0.
 
 Record each finding as **Fixed** (you corrected it), **Open** (needs the user), or **Pass**.
