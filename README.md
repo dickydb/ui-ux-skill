@@ -46,7 +46,7 @@ vampire/              Figma screen revamp skill (SKILL.md, LICENSE)
 antislop-pixel/       optional third-party skill (SKILL.md, scripts, LICENSE)
 enhancer-skill/       enhancer, packaged as a Claude Code plugin
   .claude-plugin/       plugin.json and marketplace.json
-  skills/enhancer/      SKILL.md and VERSION
+  skills/enhancer/      SKILL.md, VERSION and references/ (Part 1 and Part 2 rules, read on demand)
   README.md             full enhancer documentation
 .claude-plugin/       plugin.json and marketplace.json (installs all five, auto-updatable)
 .github/workflows/    release workflow that zips all five skills
@@ -96,6 +96,8 @@ cp -r <this-repo>/ui-ux-audit <this-repo>/ux-happy-flow <this-repo>/vampire ~/.c
 cp -r <this-repo>/enhancer-skill/skills/enhancer ~/.claude/skills/
 ```
 
+Copy the whole `enhancer` folder: its `references/` subfolder holds Part 1 and Part 2 of the rules, which `SKILL.md` reads on demand. (The `.gitignore` rule that keeps private `references/` notes out of the repo only covers `<skill>/references/` one level down, so enhancer's `references/` is committed and included in `enhancer.zip`.)
+
 You should end up with:
 
 ```
@@ -124,7 +126,7 @@ Before its first change in the file, `ui-ux-audit` writes a short plan of small 
 - **Language.** Labels in the flow note, the narrative, access headers and frame names are written in your product's language. The skill text uses English defaults; ask Claude to keep your translations in a project note so every run uses the same words.
 - **Model and effort.** `ui-ux-audit`, `ux-happy-flow` and `vampire` set `model: opus` and `effort: xhigh` in their frontmatter, and `enhancer` sets `model: opus` and `effort: high`. Claude Code applies them for the turn when you run the skill with `/name`; if Claude invokes the skill itself, the session keeps its model. Change or remove these lines to suit your plan.
 - **Layout defaults** (1440px frames, 120px gutters, dark-grey sections, a primitive-colour note card) are in `ui-ux-audit` section 3. Edit them to match your file, or let the skill copy an existing audited section. The `vampire` comparison card (1600px wide, placed to the left of an existing flow note, otherwise to the right of the revamp section) is set in `vampire` section 7.
-- **Project notes.** For a file you work on often, add a `references/<your-file>.md` to `ui-ux-audit` with its fileKey, colour variable collections, component IDs and plugin quirks; all three Figma skills read project notes first. Keep secrets (API tokens) out of it, and out of any public fork. `references/` folders are git-ignored and left out of release zips.
+- **Project notes.** For a file you work on often, add a `references/<your-file>.md` to `ui-ux-audit` with its fileKey, colour variable collections, component IDs and plugin quirks; all three Figma skills read project notes first. Keep secrets (API tokens) out of it, and out of any public fork. Those private `references/` folders (on `ui-ux-audit`, `ux-happy-flow`, `vampire`) are git-ignored and left out of release zips; enhancer's own `references/` folder is not private and is shipped.
 - **enhancer mode.** For standalone use, ask the agent to remember *during* or *after*; it is saved in `%APPDATA%\enhancer\settings.json` on Windows or `~/.config/enhancer/settings.json` elsewhere. The Figma skills ignore it and set the mode themselves.
 
 ## Notes

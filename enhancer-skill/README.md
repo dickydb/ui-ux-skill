@@ -37,7 +37,7 @@ npx skills add <owner>/enhancer
 
 ### Manually
 
-Copy `skills/enhancer/` into your agent's skills folder, for example `~/.claude/skills/enhancer/` for Claude Code. Start a new session afterwards; skills load when a session starts.
+Copy the whole `skills/enhancer/` folder (`SKILL.md`, `VERSION` and `references/`) into your agent's skills folder, for example `~/.claude/skills/enhancer/` for Claude Code. Start a new session afterwards; skills load when a session starts.
 
 ## Use
 
@@ -58,10 +58,14 @@ If the antislop core skill is installed too, enhancer supersedes it. The antislo
   plugin.json        Claude Code plugin manifest
   marketplace.json   lets the repo act as its own plugin marketplace
 skills/enhancer/
-  SKILL.md           the rules
+  SKILL.md           scope, precedence, modes, Part 3 onward and the Delivery Gate
+  references/
+    part1-2-patterns-and-rules.md   Part 1 (AI slop patterns) and Part 2 (rules R-01 to R-48)
   VERSION            enhancer release
 LICENSE              MIT
 ```
+
+`SKILL.md` keeps only a short pointer for Part 1 and Part 2. The agent reads `references/part1-2-patterns-and-rules.md` on demand, before it builds, edits or audits UI and before the Delivery Gate, so the large rule text is not loaded when the skill is only consulted. When you copy the skill manually, copy the whole `skills/enhancer/` folder, including `references/`; without that file the rules are missing and the Delivery Gate cannot pass.
 
 ## Credits
 

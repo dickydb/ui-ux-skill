@@ -44,6 +44,18 @@ An existing design is a hypothesis, not a spec. At every stage, run these checks
 - **Falsifiability.** Name what would prove a fix wrong ("if finance filters by month more than by status, the filter order is wrong"). That becomes a question for the user or for testing.
 - **Scope honesty.** Hard questions (permissions, money, data ownership, irreversible actions) become rabbit holes or decision screens, never silent defaults.
 
+## Prototype linking: only on request
+
+Do **not** link the prototype (click reactions, flow starting points) unless the user explicitly asks for it (e.g. "link the prototype", "make it clickable", "wire the flow"). An audit, a fix, "complete the flow" or "complete all step screens" means building the frames, not linking them. "Prototype" as a design thinking stage (§4) is about building screens.
+
+When the user has not asked:
+- Add no reactions or flow starting points, and leave the existing ones as they are. The only cleanup allowed is on frames you cloned: remove copied starting points and copied links that point out of the section.
+- Leave wiring phases out of the plan (§0a) and the "Prototype" group off the flow note card.
+- Mark click-through checks (R-35) "n/a: prototype not requested", and walk the flow by reading the frames in order (§4c).
+- Don't list missing links as findings or "Not built yet". A control still needs a frame that shows its result (§2).
+
+Everything below that mentions linking, playable prototypes, reactions or flow starting points applies only when the user asked.
+
 ## 0. Load context
 
 1. If the project keeps notes about this Figma file (a memory file, a README, a `references/` file you added to this skill), read them first: fileKey, colour variable collections, component IDs, naming glossary, plugin quirks learned earlier. Trust them about the file, but check that node IDs still exist before you rely on them.
@@ -60,7 +72,7 @@ An existing design is a hypothesis, not a spec. At every stage, run these checks
 
 Before the first change in the file, write a short plan in your reply and keep it as the checklist for the whole run. Figma runs one plugin script at a time and cannot interrupt it: a slow call blocks every later call, and a timeout can drop the connection. So the plan is built around the console, not around the design.
 
-1. **List the work in phases.** One phase is one thing you can verify with one screenshot or one returned value: for example "clone 3 frames and adapt the sidebar", "set the state texts on those 3", "wire 4 prototype links", "rebuild one card group". Order them as in §4: base screens, states, decision variations, sort and rename, prototype, flow note card, report.
+1. **List the work in phases.** One phase is one thing you can verify with one screenshot or one returned value: for example "clone 3 frames and adapt the sidebar", "set the state texts on those 3", "wire 4 prototype links" (only when linking was asked for), "rebuild one card group". Order them as in §4: base screens, states, decision variations, sort and rename, prototype links (only when asked), flow note card, report.
 2. **Size each phase for one console call.**
    - Reads (find, list, inspect) are separate phases from writes, and run first.
    - A write phase touches about 3 frames or a few hundred property edits, and ends by returning the IDs it created or changed, so the next phase starts from facts.
@@ -188,7 +200,7 @@ Every audited section follows the same layout so flows read the same everywhere.
         When the section also has suggestions from a happy flow (§4d), list them here too, with their original labels prefixed by the flow name ("Client in Project · HMW 1: …").
     11. **Not built yet:** actions that have no designed source yet, which you didn't invent (§4).
     12. **Design notes:** DS gaps and overrides you had to make.
-    13. **Prototype:** the flow starting point names.
+    13. **Prototype** (only when linking was asked for): the flow starting point names.
     14. **Footnote:** "Names, amounts and emails are sample data, not real data.", in the body colour.
   - Bold the text before the first ": " in each bullet, so keep the "Label: text" shape for frame items, HMW, RH, Variation and story bullets.
   - Use real list formatting (`setRangeListOptions` with type UNORDERED), not typed "•" characters.
@@ -252,7 +264,7 @@ Don't pick one quietly, and don't stop at a question. Build **two variations**:
 
 - **Placement and names.** Put them side by side in their own row, or next to the screen they replace. Name them "<base name> · Variation A: <approach>" and "<base name> · Variation B: <approach>".
 - **Genuinely different.** Make them different approaches, not two styles of the same idea. For example: block the delete vs let it cascade with a warning, or a strict role-gated page vs a visible page with disabled actions and an explanation.
-- **Equally finished.** Use the same sample data and the same DS instances, and make both playable in the prototype. A control can hold only one click target, so link the entry control to Variation A, and give each variation its own flow starting point ("<topic> · Variation A", "<topic> · Variation B").
+- **Equally finished.** Use the same sample data and the same DS instances. When linking was asked for, make both playable in the prototype: a control can hold only one click target, so link the entry control to Variation A, and give each variation its own flow starting point ("<topic> · Variation A", "<topic> · Variation B").
 - **One line per variation:** the approach, what it gains, and what it costs, both for users and to build.
 
 If choosing between A and B still depends on a **crucial rule or decision**, write a **short story for each possible outcome**. Use 3–5 plain sentences each, in the product's language, with a sample user and data from the file, ending on the consequence. For example:
@@ -263,7 +275,7 @@ Cover every realistic outcome (usually 2, sometimes 3). The stories show the use
 
 ### 4c. Test: walk the flow before handing it over
 
-Walk the prototype path for every row (or check the reactions) and confirm:
+Walk every row by reading its frames in order (when linking was asked for, walk the prototype path or check the reactions) and confirm:
 
 - Every frame's primary action leads to the next frame, every error and empty state has a way out, and the last frame of each row shows its outcome.
 - Each HMW has its answer visible on a named frame. If not, adjust the screens, or move that HMW to the report as open.
@@ -283,7 +295,7 @@ When the section, or a row in it, came from `ux-happy-flow`, its note card has "
    - **not a screen**: a rule, copy, or backend behaviour. Note what it is;
    - **a product decision**: treat it as a decision screen (§4b).
 2. Build every suggestion that needs a screen. Use the same build rules, the same sample data, and the flow's naming, renumbered so the flow still reads in order (§4a). Put each screen in the row where the user would meet it: a state of an existing step sits in that step's row; a new branch gets its own row.
-3. Wire each new screen into the prototype from the control that leads to it, and back.
+3. Only when linking was asked for: wire each new screen into the prototype from the control that leads to it, and back.
 4. Record the outcome of every suggestion in the card's "Suggested solutions" group (§3), so none is silently dropped.
 
 ### Build rules (Figma Plugin API)
