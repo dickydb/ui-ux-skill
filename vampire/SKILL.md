@@ -37,6 +37,10 @@ The work follows the design thinking stages, kept light because the screen alrea
 - **Second-order effects.** A new layout pattern on one screen may clash with the rest of the product. Note it in the cons, with the screens it would also affect.
 - **References are inspiration, not a copy.** Take patterns (structure, density, type contrast, colour logic) from a reference, never its brand: no logos, names, distinctive illustrations or exact brand palettes of a real company.
 
+## Spotlight new screens
+
+Follow the `spotlight` skill (load it before the first build call) so the user can watch each screen being made: create or clone one screen per `figma_execute` call and focus the viewport on it in that same call, then fill its content in later calls. This applies to every new screen or variation in this skill. When the build is done, zoom out once to show all of them.
+
 ## 0. Load context
 
 1. Read any project notes about this Figma file (memory, README, `references/` next to `ui-ux-audit`): fileKey, variable collections, component IDs, glossary, plugin quirks. Check node IDs still exist before using them.
@@ -249,3 +253,7 @@ Keep it short, in this order:
 8. **Where it is:** the section name, the card name and position, and the flow starting points if any.
 
 If the user changes these terms, update this skill (not a one-off note), so the next revamp picks the change up.
+
+## Markdown card below the flow note
+
+A "Flow note MD / <Module>" card may sit under the Flow note card. Treat both as one column: place the comparison table to the left of the pair and overlap neither.

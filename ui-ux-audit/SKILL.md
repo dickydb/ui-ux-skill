@@ -56,6 +56,10 @@ When the user has not asked:
 
 Everything below that mentions linking, playable prototypes, reactions or flow starting points applies only when the user asked.
 
+## Spotlight new screens
+
+Follow the `spotlight` skill (load it before the first build call) so the user can watch each screen being made: create or clone one screen per `figma_execute` call and focus the viewport on it in that same call, then fill its content in later calls. This applies to every new screen or variation in this skill. When the build is done, zoom out once to show all of them.
+
 ## 0. Load context
 
 1. If the project keeps notes about this Figma file (a memory file, a README, a `references/` file you added to this skill), read them first: fileKey, colour variable collections, component IDs, naming glossary, plugin quirks learned earlier. Trust them about the file, but check that node IDs still exist before you rely on them.
@@ -213,8 +217,8 @@ Every audited section follows the same layout so flows read the same everywhere.
     1. "Access: <role>": 48 Bold, the card's heading colour. Role only: no person's name. Read the role from the frame's own sidebar or top bar user, not from the section name, because a section can hold rows for several roles.
     2. "Row n · <row title> · <frame range> · Menu <page title>": 32 Bold, body colour. Note limited access here (e.g. "Stock (view only)").
     3. **Narration:** 2–4 plain sentences, 32 Regular, body colour, fixed width about 3600 so lines stay readable. It follows the sample user through that row's frames by number, with the sample data from the screens, and ends on the outcome. Decision rows say what is undecided, one clause per variation (gain and cost), and who decides.
-  - **Spacing:** header at the row's top, frames 40px below the header, next header 120px below the tallest frame. Without headers, rows keep the plain layout in the next bullet. Write the narrations after the rows are final, and update the header when a row changes.
-- Frames are 1440 wide (or the file's desktop frame width), with columns at x = 120 + k·(width + 120). The first row (or its access header, when headers apply) is at y = 120, and rows are 120px apart, measured from the tallest frame in the row above. Group rows by flow, in the order a user meets them: base screens and list states, filter and search, detail states, create flow, edit and delete flow, feature flows, decision variations.
+  - **Spacing:** header at the row's top, frames 40px below the header, next header 480px below the tallest frame. Without headers, rows keep the plain layout in the next bullet. Write the narrations after the rows are final, and update the header when a row changes.
+- Frames are 1440 wide (or the file's desktop frame width), with columns at x = 120 + k·(width + 480). The first row (or its access header, when headers apply) is at y = 120, and rows are 480px apart, measured from the tallest frame in the row above. The 480px is the space between screens, horizontal and vertical; section padding stays 120px and the gap between sections stays 240px. Group rows by flow, in the order a user meets them: base screens and list states, filter and search, detail states, create flow, edit and delete flow, feature flows, decision variations.
 - Resize the section to fit all frames plus 120px padding (`resizeWithoutConstraints`).
 - **One module per section and role.** A sidebar menu item (Clients, Settings…) gets its own section, even if its screens started inside another module's section. Move them out and resize both sections. Feature flows (happy flows) are not sections of their own: each becomes a row in its module's section. Their note groups move into that section's card as:
   - "Row n · <Flow>"
@@ -340,3 +344,7 @@ Close with the following, in this order, kept short:
 9. Confirm that the Flow note card (its position and the contrast it passed), the row access headers (only when the user asked for a complete flow) and the section size were updated.
 
 If the user changes these terms, update this skill (not a one-off note), so the next audit picks the change up.
+
+## Markdown card below the flow note
+
+A "Flow note MD / <Module>" card (from ux-happy-flow section 6) may sit under a Flow note card. When you edit that note or add rows, update the card and its `docs/flows/<module>-<feature>.md` file to match, keep it 40px below the note, and check for overlaps. New happy flows create it; audits only update an existing one.

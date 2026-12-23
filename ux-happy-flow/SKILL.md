@@ -30,6 +30,10 @@ A brief is a hypothesis, not a spec. At every stage, run these checks and write 
 - **Falsifiability.** Name what would prove this flow wrong, such as "if users usually do X before Y, step 3 is in the wrong place". That question goes to the user or to testing.
 - **Scope honesty.** If the feature hides a hard question (permissions, money, data ownership, irreversible actions), surface it as a rabbit hole instead of quietly deciding it.
 
+## Spotlight new screens
+
+Follow the `spotlight` skill (load it before the first build call) so the user can watch each screen being made: create or clone one screen per `figma_execute` call and focus the viewport on it in that same call, then fill its content in later calls. This applies to every new screen or variation in this skill. When the build is done, zoom out once to show all of them.
+
 ## 0. Load context
 
 1. If the project keeps notes about this Figma file (memory, README, a references file), read them: fileKey, colour variable collections, component IDs, glossary, plugin quirks.
@@ -133,6 +137,15 @@ Use the ui-ux-audit **Flow note card** format (section 3 of that skill): a card 
 Bold the label before ": ", so keep that "Label: text" shape for HMW, RH and the happy-flow items.
 
 When adding a row to an existing section, add the groups to that section's card as "Row n · <Feature>" plus "<Feature>: HMW", "<Feature>: rabbit holes" and "<Feature>: suggested solutions" (and "<Feature>: not built yet"). Frames start at y = 120 in the section, because the note sits outside it.
+
+### Markdown file below the flow note
+
+After the Flow note card is final, write the same content as Markdown:
+
+- **File:** `docs/flows/<module>-<feature>.md` in the project folder (kebab-case). Headings and lists, same groups, order and frame names as the card, plus fileKey and section name. Update the existing file instead of making a copy.
+- **Card:** directly below the Flow note card, a frame "Flow note MD / <Module>" with the same x, width and fill, 40px under it, holding the file's raw Markdown in one text layer (auto height). It stays outside the section.
+- After the note card changes height, move the Markdown card down with it and check it overlaps nothing.
+- Report the file path in "Where it is".
 
 ## 7. Report
 
