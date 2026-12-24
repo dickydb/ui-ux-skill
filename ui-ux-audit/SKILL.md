@@ -58,7 +58,7 @@ Everything below that mentions linking, playable prototypes, reactions or flow s
 
 ## Spotlight new screens
 
-Follow the `spotlight` skill (load it before the first build call) so the user can watch each screen being made: create or clone one screen per `figma_execute` call and focus the viewport on it in that same call, then fill its content in later calls. This applies to every new screen or variation in this skill. When the build is done, zoom out once to show all of them.
+Follow the `spotlight` skill (load it before the first build call) so the user can watch each screen being made: create or clone one screen per `figma_execute` call and focus the viewport on it in that same call, then fill its content in later calls. This applies to every new screen or variation in this skill. When the build is done, leave the viewport on the last screen at the same zoom; don't zoom out.
 
 ## 0. Load context
 

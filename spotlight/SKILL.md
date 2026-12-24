@@ -37,15 +37,11 @@ For a flow note card, comparison card or other non-screen node, spotlight it onl
 
 ## When the build is finished
 
-Zoom out once to show everything that was created, then clear the selection:
+**Leave the viewport where it is.** Keep the same position and zoom level on the last screen that was built or changed, and keep that screen selected, so the user can find it without searching. Do not zoom out, recentre, or clear the selection.
 
-```js
-const nodes = (await Promise.all(NEW_IDS.map(id => figma.getNodeByIdAsync(id)))).filter(Boolean);
-figma.viewport.scrollAndZoomIntoView(nodes);
-figma.currentPage.selection = [];
-```
-
-All `nodes` must be on the current page.
+- Verification calls after the build (screenshots, lint, table or note updates) must not move the viewport. If one had to, spotlight the last screen again as the final step.
+- When later edits are side work (a task table, a flow note), the camera still ends on the last screen, not on the side work.
+- Zoom out to show everything only when the user asks for it.
 
 ## Turning it off
 
